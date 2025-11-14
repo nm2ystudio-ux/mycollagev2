@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photo Collage Pro — Cetakan Hi-Res</title>
+<style>
+:root{
+  --bg:#f4f5fb;
+  --card:#ffffff;
+  --ink:#111827;
+  --muted:#6b7280;
+  --accent:#6366f1;
+  --accent-soft:#e0e7ff;
+  --line:#e5e7eb;
+  --danger:#ef4444;
+}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+body{
+  margin:0;
+  min-height:100vh;
+  background:radial-gradient(circle at top,#e5edff 0,#f4f5fb 40%,#f4f5fb 100%);
+  color:var(--ink);
+}
+header{
+  padding:18px 16px 12px;
+  text-align:center;
+}
+header h1{
+  margin:0 0 6px;
+  font-size:clamp(20px,4vw,26px);
+}
+header p{
+  margin:0;
+  font-size:14px;
+  color:var(--muted);
+}
+main{
+  max-width:1120px;
+  margin:0 auto 32px;
+  padding:0 12px 24px;
+}
+.app-shell{
+  display:grid;
+  grid-template-columns:minmax(0,340px) minmax(0,1fr);
+  gap:16px;
+}
+@media(max-width:880px){
+  .app-shell{
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+.panel{
+  background:var(--card);
+  border-radius:18px;
+  padding:14px 14px 16px;
+  box-shadow:0 18px 40px rgba(15,23,42,.10);
+  border:1px solid #e0e3f0;
+}
+.panel h2{
+  margin:0 0 10px;
+  font-size:15px;
+}
+.panel p.help{
+  margin:0 0 10px;
+  font-size:12px;
+  color:var(--muted);
+}
+.field-group{
+  margin-bottom:10px;
+}
+.field-label{
+  font-size:12px;
+  font-weight:600;
+  color:#4b5563;
+  margin-bottom:3px;
+  display:flex;
+  justify-content:space-between;
+  gap:6px;
+}
+.field-label span.hint{
+  font-weight:400;
+  font-size:11px;
+  color:var(--muted);
+}
+select,input[type="number"]{
+  width:100%;
+  padding:7px 9px;
+  border-radius:9px;
+  border:1px solid var(--line);
+  font-size:13px;
+  outline:none;
+  background:#f9fafb;
+}
+select:focus,input[type="number"]:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 1px rgba(99,102,241,.25);
+  background:#ffffff;
+}
+.inline-row{
+  display:flex;
+  gap:8px;
+}
+.inline-row>div{flex:1;}
+.toggle-row{
+  display:flex;
+  gap:8px;
+}
+.toggle{
+  flex:1;
+  position:relative;
+}
+.toggle input{
+  position:absolute;
+  opacity:0;
+  pointer-events:none;
+}
+.toggle label{
+  display:block;
+  text-align:center;
+  padding:7px 8px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  font-size:12px;
+  cursor:pointer;
+  user-select:none;
+  background:#f9fafb;
+}
+.toggle input:checked + label{
+  border-color:var(--accent);
+  background:var(--accent-soft);
+  color:#111827;
+  font-weight:600;
+}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 8px;
+  border-radius:999px;
+  background:#eef2ff;
+  color:#4338ca;
+  font-size:11px;
+  margin-bottom:6px;
+}
+.badge span.dot{
+  width:7px;height:7px;border-radius:999px;background:#4f46e5;
+}
+.small-text{
+  font-size:11px;
+  color:var(--muted);
+}
+.photo-inputs{
+  margin-top:4px;
+  display:grid;
+  gap:6px;
+}
+.photo-input-row{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:11px;
+}
+.photo-input-row input[type="file"]{
+  flex:1;
+  font-size:11px;
+}
+.photo-input-row span.idx{
+  width:18px;
+  height:18px;
+  border-radius:6px;
+  background:#eef2ff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:10px;
+  color:#4338ca;
+}
+.actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:10px;
+}
+button{
+  border:none;
+  border-radius:999px;
+  padding:8px 14px;
+  font-size:13px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  white-space:nowrap;
+}
+.btn-primary{
+  background:linear-gradient(135deg,#4f46e5,#6366f1);
+  color:#f9fafb;
+}
+.btn-ghost{
+  background:#eef2ff;
+  color:#4338ca;
+}
+button:disabled{
+  opacity:.55;
+  cursor:not-allowed;
+}
+button svg{
+  width:14px;height:14px;
+}
+.status-line{
+  margin-top:8px;
+  font-size:11px;
+  color:var(--muted);
+}
+
+/* Preview */
+.preview-shell{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.preview-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:12px;
+  color:var(--muted);
+}
+.preview-area{
+  position:relative;
+  background:#e5e7eb;
+  border-radius:18px;
+  padding:12px;
+  border:1px dashed #cbd5f5;
+  min-height:260px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.preview-inner{
+  position:relative;
+  background:#fefefe;
+  border-radius:14px;
+  box-shadow:0 0 0 1px rgba(15,23,42,.08),0 18px 40px rgba(15,23,42,.25);
+  overflow:hidden;
+  width:100%;
+  max-width:620px;
+  aspect-ratio:3/2;
+  display:grid;
+  padding:10px;
+}
+.preview-inner[data-orientation="portrait"]{
+  aspect-ratio:2/3;
+}
+.preview-bg{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:radial-gradient(circle at top left,#eef2ff 0,#eef2ff 40%,#e0f2fe 100%);
+  opacity:.9;
+}
+.preview-inner[data-theme="hari-jadi"] .preview-bg{
+  background:radial-gradient(circle at top,#fef3c7 0,#fee2e2 30%,#e0f2fe 80%);
+}
+.preview-inner[data-theme="zoo"] .preview-bg{
+  background:linear-gradient(180deg,#bbf7d0 0,#fef9c3 45%,#fefce8 100%);
+}
+.preview-inner[data-theme="bandar"] .preview-bg{
+  background:radial-gradient(circle at top,#e0f2fe 0,#e5e7eb 35%,#f9fafb 100%);
+}
+.preview-inner[data-theme="sekolah"] .preview-bg{
+  background:linear-gradient(180deg,#bfdbfe 0,#eff6ff 40%,#fefce8 100%);
+}
+.preview-inner[data-theme="graduasi"] .preview-bg{
+  background:radial-gradient(circle at top,#e0f2fe 0,#f3e8ff 40%,#fef3c7 100%);
+}
+.preview-inner[data-theme="sukan"] .preview-bg{
+  background:radial-gradient(circle at top,#bbf7d0 0,#dcfce7 35%,#e0f2fe 90%);
+}
+
+.preview-grid{
+  position:relative;
+  z-index:1;
+  display:grid;
+  gap:6px;
+}
+.preview-slot{
+  position:relative;
+  border-radius:9px;
+  overflow:hidden;
+  background:rgba(15,23,42,.1);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+}
+.preview-slot::before{
+  content:"Tambah foto";
+  position:absolute;
+  color:#f9fafb;
+  font-size:10px;
+  padding:4px 8px;
+  border-radius:999px;
+  background:rgba(15,23,42,.45);
+  opacity:0;
+  transition:opacity .18s;
+}
+.preview-slot.empty::before{
+  opacity:1;
+}
+.preview-slot:hover::before{
+  opacity:1;
+}
+.preview-slot img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.preview-theme-label{
+  position:absolute;
+  inset-inline:10px;
+  bottom:10px;
+  z-index:2;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  pointer-events:none;
+}
+.preview-theme-pill{
+  padding:4px 9px;
+  border-radius:999px;
+  background:rgba(15,23,42,.75);
+  color:#f9fafb;
+  font-size:10px;
+}
+.preview-meta{
+  font-size:9px;
+  color:#e5e7eb;
+  background:rgba(15,23,42,.75);
+  padding:4px 7px;
+  border-radius:999px;
+}
+.toast{
+  position:fixed;
+  inset-inline:50%;
+  bottom:16px;
+  transform:translateX(-50%);
+  background:#111827;
+  color:#f9fafb;
+  padding:7px 12px;
+  border-radius:999px;
+  font-size:12px;
+  display:none;
+  z-index:50;
+}
+.toast.show{display:inline-flex;align-items:center;gap:8px;}
+.toast svg{width:14px;height:14px;}
+
+/* Output section */
+.output-panel{
+  max-width:1120px;
+  margin:0 auto 32px;
+  padding:0 12px;
+}
+.output-inner{
+  background:var(--card);
+  border-radius:16px;
+  padding:12px 14px 14px;
+  box-shadow:0 12px 28px rgba(15,23,42,.08);
+  border:1px dashed #cbd5f5;
+  font-size:11px;
+  color:var(--muted);
+}
+.output-inner h3{
+  margin:0 0 6px;
+  font-size:13px;
+  color:var(--ink);
+}
+#downloadLink{
+  display:none;
+  margin-top:4px;
+  font-size:12px;
+  text-decoration:none;
+  padding:6px 10px;
+  border-radius:999px;
+  background:#eef2ff;
+  color:#4338ca;
+  border:1px solid #c7d2fe;
+}
+#lastOutputImg{
+  display:none;
+  margin-top:8px;
+  max-width:100%;
+  border-radius:12px;
+  border:1px solid #e5e7eb;
+}
+
+/* tiny */
+.code-note{
+  margin-top:4px;
+  font-size:10px;
+  color:var(--muted);
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Photo Collage Pro</h1>
+  <p>App kolaj foto pelbagai tema — siap untuk cetakan berkualiti tinggi (PNG hi-res).</p>
+</header>
+
+<main>
+  <div class="app-shell">
+    <!-- CONTROL PANEL -->
+    <section class="panel">
+      <div class="badge"><span class="dot"></span> Kolaj untuk 4R, 5R, A4 &amp; Square</div>
+      <h2>Tetapan Kolaj</h2>
+      <p class="help">1. Pilih orientasi, tema &amp; saiz cetak. 2. Tetapkan bilangan foto. 3. Muat naik foto. 4. Klik “Jana Kolaj Hi-Res”.</p>
+
+      <div class="field-group">
+        <div class="field-label">
+          <span>Orientasi</span><span class="hint">Portrait / Landscape</span>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle">
+            <input type="radio" name="orientation" id="oriPortrait" value="portrait" checked>
+            <label for="oriPortrait">Portrait</label>
+          </div>
+          <div class="toggle">
+            <input type="radio" name="orientation" id="oriLandscape" value="landscape">
+            <label for="oriLandscape">Landscape</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">
+          <span>Tema Kolaj</span><span class="hint">Warna &amp; mood latar</span>
+        </div>
+        <select id="themeSelect">
+          <option value="hari-jadi">Hari Jadi / Birthday</option>
+          <option value="zoo">Zoo / Haiwan</option>
+          <option value="bandar">Bandar / City</option>
+          <option value="sekolah">Sekolah</option>
+          <option value="graduasi">Graduasi</option>
+          <option value="sukan">Sukan</option>
+          <option value="custom">Custom Ringkas</option>
+        </select>
+      </div>
+
+      <div class="field-group inline-row">
+        <div>
+          <div class="field-label">
+            <span>Saiz Cetak</span><span class="hint">Dalam inci</span>
+          </div>
+          <select id="sizeSelect">
+            <option value="4R">4R (4×6")</option>
+            <option value="5R">5R (5×7")</option>
+            <option value="A4">A4 (8.27×11.69")</option>
+            <option value="S8">Square 8×8"</option>
+          </select>
+        </div>
+        <div>
+          <div class="field-label">
+            <span>Kualiti</span><span class="hint">DPI</span>
+          </div>
+          <select id="dpiSelect">
+            <option value="150">150 DPI (cepat)</option>
+            <option value="300" selected>300 DPI (cetakan tajam)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group inline-row">
+        <div>
+          <div class="field-label">
+            <span>Bilangan Foto</span><span class="hint">Slot kolaj</span>
+          </div>
+          <select id="photoCount">
+            <option value="1">1 foto</option>
+            <option value="2">2 foto</option>
+            <option value="3">3 foto</option>
+            <option value="4" selected>4 foto</option>
+            <option value="5">5 foto</option>
+            <option value="6">6 foto</option>
+          </select>
+        </div>
+        <div>
+          <div class="field-label">
+            <span>Margin Dalam</span><span class="hint">Nipis / luas</span>
+          </div>
+          <select id="paddingSelect">
+            <option value="small">Nipis</option>
+            <option value="medium" selected>Sederhana</option>
+            <option value="large">Luas</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">
+          <span>Muat Naik Foto</span>
+          <span class="hint">Format: JPG / PNG (resolusi tinggi)</span>
+        </div>
+        <div id="photoInputs" class="photo-inputs">
+          <!-- auto filled by JS -->
+        </div>
+        <p class="small-text">Tip: Gunakan foto asal resolusi tinggi (daripada kamera / telefon) untuk hasil cetakan yang tajam.</p>
+      </div>
+
+      <div class="actions">
+        <button id="generateBtn" class="btn-primary">
+          <svg viewBox="0 0 20 20" fill="none">
+            <path d="M4 4h12v9H9.5L7 16.5 7.5 13H4V4Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+          Jana Kolaj Hi-Res (PNG)
+        </button>
+        <button id="clearBtn" class="btn-ghost" type="button">
+          <svg viewBox="0 0 20 20" fill="none">
+            <path d="M4 5h12M8 5V4h4v1m-5 3v6m4-6v6M5 5l1 10c.1.9.8 1.5 1.7 1.5h4.6c.9 0 1.6-.6 1.7-1.5L15 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Kosongkan
+        </button>
+      </div>
+
+      <div class="status-line" id="statusLine">Sedia. Tetapkan pilihan &amp; muat naik foto untuk mulakan.</div>
+      <div class="code-note">* Aplikasi ini berjalan sepenuhnya di dalam pelayar. Foto tidak dihantar ke mana-mana pelayan.</div>
+    </section>
+
+    <!-- PREVIEW PANEL -->
+    <section class="panel">
+      <div class="preview-shell">
+        <div class="preview-header">
+          <span>Pratonton Kolaj</span>
+          <span id="metaInfo">—</span>
+        </div>
+        <div class="preview-area">
+          <div id="previewInner" class="preview-inner" data-orientation="portrait" data-theme="hari-jadi">
+            <div class="preview-bg"></div>
+            <div id="previewGrid" class="preview-grid"></div>
+            <div class="preview-theme-label">
+              <div class="preview-theme-pill" id="themeLabel">Hari Jadi</div>
+              <div class="preview-meta" id="previewMeta">4R • 300 DPI • 4 foto</div>
+            </div>
+          </div>
+        </div>
+        <p class="small-text">
+          Pratonton ini hanyalah anggaran susun atur. Fail PNG yang dijana menggunakan
+          saiz piksel sebenar mengikut saiz &amp; DPI yang dipilih (sesuai untuk cetakan).
+        </p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- OUTPUT LAST COLLAGE -->
+<section class="output-panel">
+  <div class="output-inner">
+    <h3>Output Kolaj Terakhir</h3>
+    <p>Jika pelayar tidak auto-muat turun, gunakan link ini atau simpan imej secara manual.</p>
+    <a id="downloadLink" href="#" download>Buka / Muat Turun Kolaj (PNG)</a>
+    <img id="lastOutputImg" alt="Pratonton kolaj terakhir">
+    <p class="small-text" style="margin-top:6px;">
+      Di telefon: tekan lama pada imej &rarr; pilih <strong>Save Image</strong> / <strong>Simpan Imej</strong>.  
+      Di komputer: klik kanan &rarr; <strong>Save image as…</strong>.
+    </p>
+  </div>
+</section>
+
+<div id="toast" class="toast" role="status" aria-live="polite">
+  <svg viewBox="0 0 20 20" fill="none">
+    <circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="1.3"/>
+    <path d="M10 5.5v6.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="10" cy="14.4" r=".8" fill="currentColor"/>
+  </svg>
+  <span id="toastMsg">Siap.</span>
+</div>
+
+<script>
+(function(){
+  const photoInputsContainer = document.getElementById('photoInputs');
+  const photoCountSelect = document.getElementById('photoCount');
+  const orientationRadios = document.querySelectorAll('input[name="orientation"]');
+  const themeSelect = document.getElementById('themeSelect');
+  const sizeSelect = document.getElementById('sizeSelect');
+  const dpiSelect = document.getElementById('dpiSelect');
+  const paddingSelect = document.getElementById('paddingSelect');
+  const previewInner = document.getElementById('previewInner');
+  const previewGrid = document.getElementById('previewGrid');
+  const themeLabel = document.getElementById('themeLabel');
+  const previewMeta = document.getElementById('previewMeta');
+  const metaInfo = document.getElementById('metaInfo');
+  const generateBtn = document.getElementById('generateBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const statusLine = document.getElementById('statusLine');
+  const toast = document.getElementById('toast');
+  const toastMsg = document.getElementById('toastMsg');
+  const downloadLink = document.getElementById('downloadLink');
+  const lastOutputImg = document.getElementById('lastOutputImg');
+
+  let photos = []; // {img:Image, ready:boolean, dataUrl:string|null}
+
+  const THEME_LABELS = {
+    "hari-jadi":"Hari Jadi",
+    "zoo":"Zoo / Haiwan",
+    "bandar":"Bandar",
+    "sekolah":"Sekolah",
+    "graduasi":"Graduasi",
+    "sukan":"Sukan",
+    "custom":"Custom"
+  };
+
+  const SIZE_MAP = {
+    "4R":{wIn:4,hIn:6},
+    "5R":{wIn:5,hIn:7},
+    "A4":{wIn:8.27,hIn:11.69},
+    "S8":{wIn:8,hIn:8}
+  };
+
+  function getOrientation(){
+    return Array.from(orientationRadios).find(r=>r.checked)?.value || "portrait";
+  }
+
+  function showToast(msg, ms=2200){
+    toastMsg.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(()=>toast.classList.remove('show'), ms);
+  }
+
+  function updateMetaInfo(){
+    const sizeKey = sizeSelect.value;
+    const dpi = parseInt(dpiSelect.value,10);
+    const count = parseInt(photoCountSelect.value,10);
+    const {wIn,hIn} = SIZE_MAP[sizeKey];
+    let wPx = Math.round(wIn*dpi);
+    let hPx = Math.round(hIn*dpi);
+    const ori = getOrientation();
+    if(ori === "landscape" && hPx > wPx){
+      [wPx,hPx] = [hPx,wPx];
+    }else if(ori === "portrait" && wPx > hPx){
+      [wPx,hPx] = [hPx,wPx];
+    }
+    previewMeta.textContent = `${sizeKey} • ${dpi} DPI • ${count} foto`;
+    metaInfo.textContent = `${wPx}×${hPx} px (${(wPx/ dpi).toFixed(2)}×${(hPx/ dpi).toFixed(2)}")`;
+  }
+
+  function rebuildPhotoInputs(){
+    const n = parseInt(photoCountSelect.value,10);
+    photoInputsContainer.innerHTML = "";
+    photos = Array.from({length:n},()=>({img:null,ready:false,dataUrl:null}));
+    for(let i=0;i<n;i++){
+      const row = document.createElement('div');
+      row.className = 'photo-input-row';
+      const idx = document.createElement('span');
+      idx.className = 'idx';
+      idx.textContent = i+1;
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = "image/*";
+      input.dataset.index = i;
+      input.addEventListener('change',handleFileChange);
+      row.appendChild(idx);
+      row.appendChild(input);
+      photoInputsContainer.appendChild(row);
+    }
+    rebuildPreviewGrid();
+    updateMetaInfo();
+  }
+
+  function rebuildPreviewGrid(){
+    const n = parseInt(photoCountSelect.value,10);
+    previewGrid.innerHTML = "";
+    // Adjust padding based on selection
+    const padChoice = paddingSelect.value;
+    let padPx = 10;
+    if(padChoice==="small") padPx = 5;
+    if(padChoice==="large") padPx = 16;
+    previewInner.style.padding = padPx + "px";
+
+    const ori = getOrientation();
+    previewInner.dataset.orientation = ori;
+    // basic grid template for preview only (not for final canvas layout)
+    if(n === 1){
+      previewGrid.style.gridTemplateColumns = "1fr";
+      previewGrid.style.gridTemplateRows = "1fr";
+    }else if(n === 2){
+      if(ori === "portrait"){
+        previewGrid.style.gridTemplateColumns = "1fr";
+        previewGrid.style.gridTemplateRows = "1fr 1fr";
+      }else{
+        previewGrid.style.gridTemplateColumns = "1fr 1fr";
+        previewGrid.style.gridTemplateRows = "1fr";
+      }
+    }else if(n === 3){
+      if(ori === "portrait"){
+        previewGrid.style.gridTemplateColumns = "1fr";
+        previewGrid.style.gridTemplateRows = "2fr 1fr 1fr";
+      }else{
+        previewGrid.style.gridTemplateColumns = "2fr 1fr";
+        previewGrid.style.gridTemplateRows = "1fr 1fr";
+      }
+    }else if(n === 4){
+      previewGrid.style.gridTemplateColumns = "1fr 1fr";
+      previewGrid.style.gridTemplateRows = "1fr 1fr";
+    }else{ // 5-6
+      previewGrid.style.gridTemplateColumns = "1fr 1fr 1fr";
+      previewGrid.style.gridTemplateRows = "1fr 1fr";
+    }
+
+    const totalSlots = n;
+    for(let i=0;i<totalSlots;i++){
+      const slot = document.createElement('div');
+      slot.className = 'preview-slot empty';
+      slot.dataset.index = i;
+      slot.addEventListener('click',()=>{
+        const input = photoInputsContainer.querySelector(`input[data-index="${i}"]`);
+        if(input) input.click();
+      });
+      previewGrid.appendChild(slot);
+    }
+    refreshPreviewImages();
+  }
+
+  function handleFileChange(e){
+    const file = e.target.files[0];
+    const idx = parseInt(e.target.dataset.index,10);
+    if(!file || isNaN(idx)) return;
+    if(!file.type.startsWith('image/')){
+      showToast("Fail bukan imej. Sila pilih foto.");
+      e.target.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      const img = new Image();
+      img.onload = function(){
+        photos[idx] = {img,ready:true,dataUrl:ev.target.result};
+        refreshPreviewImages();
+        statusLine.textContent = `Foto ${idx+1} dimuat naik (${img.width}×${img.height}px).`;
+      };
+      img.onerror = function(){
+        showToast("Gagal membaca imej. Cuba lagi.");
+        photos[idx] = {img:null,ready:false,dataUrl:null};
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function refreshPreviewImages(){
+    const slots = previewGrid.querySelectorAll('.preview-slot');
+    slots.forEach((slot,idx)=>{
+      const p = photos[idx];
+      slot.innerHTML = "";
+      if(p && p.ready && p.img){
+        const imgEl = document.createElement('img');
+        imgEl.src = p.dataUrl;
+        slot.appendChild(imgEl);
+        slot.classList.remove('empty');
+      }else{
+        slot.classList.add('empty');
+      }
+    });
+  }
+
+  function applyTheme(){
+    const theme = themeSelect.value;
+    previewInner.dataset.theme = theme;
+    themeLabel.textContent = THEME_LABELS[theme] || "Tema";
+  }
+
+  function clearAll(){
+    // clear inputs
+    photoInputsContainer.querySelectorAll('input[type="file"]').forEach(inp=>{
+      inp.value = "";
+    });
+    // reset photos
+    photos.forEach((p,idx)=>{
+      photos[idx] = {img:null,ready:false,dataUrl:null};
+    });
+    refreshPreviewImages();
+    statusLine.textContent = "Data foto dikosongkan.";
+    showToast("Semua foto dikosongkan.");
+  }
+
+  function ensureImagesReady(){
+    const needed = parseInt(photoCountSelect.value,10);
+    const notReadyIdx = [];
+    for(let i=0;i<needed;i++){
+      if(!photos[i] || !photos[i].ready){
+        notReadyIdx.push(i+1);
+      }
+    }
+    if(notReadyIdx.length){
+      showToast("Lengkapkan semua foto sebelum jana kolaj.");
+      statusLine.textContent = "Foto belum lengkap: " + notReadyIdx.join(", ");
+      return false;
+    }
+    return true;
+  }
+
+  // Layout algorithm for final canvas
+  function computeCells(n, width, height){
+    const ori = getOrientation();
+    const cells = [];
+    if(n === 1){
+      cells.push({x:0,y:0,w:width,h:height});
+    }else if(n === 2){
+      if(height >= width){ // portrait: top/bottom
+        const hHalf = height/2;
+        cells.push({x:0,y:0,w:width,h:hHalf});
+        cells.push({x:0,y:hHalf,w:width,h:hHalf});
+      }else{ // landscape: left/right
+        const wHalf = width/2;
+        cells.push({x:0,y:0,w:wHalf,h:height});
+        cells.push({x:wHalf,y:0,w:wHalf,h:height});
+      }
+    }else if(n === 3){
+      if(height >= width){ // portrait
+        const bigH = height*0.6;
+        const smallH = (height-bigH);
+        cells.push({x:0,y:0,w:width,h:bigH});
+        const wHalf = width/2;
+        cells.push({x:0,y:bigH,w:wHalf,h:smallH});
+        cells.push({x:wHalf,y:bigH,w:wHalf,h:smallH});
+      }else{ // landscape
+        const bigW = width*0.6;
+        const smallW = (width-bigW);
+        const hHalf = height/2;
+        cells.push({x:0,y:0,w:bigW,h:height});
+        cells.push({x:bigW,y:0,w:smallW,h:hHalf});
+        cells.push({x:bigW,y:hHalf,w:smallW,h:hHalf});
+      }
+    }else if(n === 4){
+      const wHalf = width/2;
+      const hHalf = height/2;
+      cells.push({x:0,y:0,w:wHalf,h:hHalf});
+      cells.push({x:wHalf,y:0,w:wHalf,h:hHalf});
+      cells.push({x:0,y:hHalf,w:wHalf,h:hHalf});
+      cells.push({x:wHalf,y:hHalf,w:wHalf,h:hHalf});
+    }else{ // 5-6 => 3x2 grid
+      const cols = 3;
+      const rows = 2;
+      const cellW = width/cols;
+      const cellH = height/rows;
+      for(let r=0;r<rows;r++){
+        for(let c=0;c<cols;c++){
+          if(cells.length >= n) break;
+          cells.push({x:c*cellW,y:r*cellH,w:cellW,h:cellH});
+        }
+      }
+    }
+    return cells;
+  }
+
+  function drawThemeBackground(ctx, theme, width, height){
+    const gradient = (from,to)=>{
+      const g = ctx.createLinearGradient(0,0,0,height);
+      g.addColorStop(0,from);
+      g.addColorStop(1,to);
+      ctx.fillStyle = g;
+      ctx.fillRect(0,0,width,height);
+    };
+    switch(theme){
+      case "hari-jadi":
+        gradient("#fff7d6","#ffe4ec");
+        break;
+      case "zoo":
+        gradient("#dcfce7","#fef9c3");
+        break;
+      case "bandar":
+        gradient("#e0f2fe","#f9fafb");
+        break;
+      case "sekolah":
+        gradient("#dbeafe","#fefce8");
+        break;
+      case "graduasi":
+        gradient("#e0f2fe","#fef3c7");
+        break;
+      case "sukan":
+        gradient("#bbf7d0","#e0f2fe");
+        break;
+      default:
+        gradient("#f3f4f6","#e5e7eb");
+    }
+  }
+
+  async function generateCollage(){
+    if(!ensureImagesReady()) return;
+    generateBtn.disabled = true;
+    statusLine.textContent = "Menjana kolaj hi-res…";
+
+    const sizeKey = sizeSelect.value;
+    const dpi = parseInt(dpiSelect.value,10);
+    const theme = themeSelect.value;
+    const n = parseInt(photoCountSelect.value,10);
+
+    const baseSize = SIZE_MAP[sizeKey];
+    let wPx = Math.round(baseSize.wIn*dpi);
+    let hPx = Math.round(baseSize.hIn*dpi);
+    const ori = getOrientation();
+    if(ori === "landscape" && hPx > wPx){
+      [wPx,hPx] = [hPx,wPx];
+    }else if(ori === "portrait" && wPx > hPx){
+      [wPx,hPx] = [hPx,wPx];
+    }
+
+    const paddingChoice = paddingSelect.value;
+    let innerPad = Math.round(dpi*0.08); // ~0.08"
+    if(paddingChoice === "small") innerPad = Math.round(dpi*0.04);
+    if(paddingChoice === "large") innerPad = Math.round(dpi*0.16);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = wPx;
+    canvas.height = hPx;
+    const ctx = canvas.getContext('2d');
+
+    // background
+    drawThemeBackground(ctx, theme, wPx, hPx);
+
+    // inner area for photos
+    const innerX = innerPad;
+    const innerY = innerPad;
+    const innerW = wPx - innerPad*2;
+    const innerH = hPx - innerPad*2;
+
+    const cells = computeCells(n, innerW, innerH);
+    const cellPad = Math.round(Math.max(innerW,innerH) * 0.006); // small gap
+
+    for(let i=0;i<n;i++){
+      const cell = cells[i];
+      if(!cell) continue;
+      const photo = photos[i];
+      if(!photo || !photo.ready || !photo.img) continue;
+      const img = photo.img;
+      // crop-fill logic
+      const targetW = cell.w - cellPad*2;
+      const targetH = cell.h - cellPad*2;
+      const scale = Math.max(targetW/img.width, targetH/img.height);
+      const drawW = img.width * scale;
+      const drawH = img.height * scale;
+      const dx = innerX + cell.x + (cell.w - drawW)/2;
+      const dy = innerY + cell.y + (cell.h - drawH)/2;
+      ctx.save();
+      ctx.beginPath();
+      if(ctx.roundRect){
+        ctx.roundRect(innerX + cell.x + cellPad, innerY + cell.y + cellPad,
+                      cell.w - cellPad*2, cell.h - cellPad*2, Math.round(cellPad*2));
+      }else{
+        ctx.rect(innerX + cell.x + cellPad, innerY + cell.y + cellPad,
+                 cell.w - cellPad*2, cell.h - cellPad*2);
+      }
+      ctx.clip();
+      ctx.drawImage(img, dx, dy, drawW, drawH);
+      ctx.restore();
+    }
+
+    // little theme label at bottom
+    ctx.save();
+    ctx.font = `${Math.round(dpi*0.18)}px system-ui`;
+    ctx.fillStyle = "rgba(15,23,42,0.82)";
+    const label = THEME_LABELS[theme] || "Kolaj";
+    const textWidth = ctx.measureText(label).width;
+    const pillPadX = Math.round(dpi*0.16);
+    const pillPadY = Math.round(dpi*0.08);
+    const pillW = textWidth + pillPadX*2;
+    const pillH = Math.round(dpi*0.40);
+    const pillX = innerX + innerW - pillW;
+    const pillY = hPx - innerPad - pillH;
+    ctx.beginPath();
+    const r = pillH/2;
+    if(ctx.roundRect){
+      ctx.roundRect(pillX,pillY,pillW,pillH,r);
+    }else{
+      ctx.rect(pillX,pillY,pillW,pillH);
+    }
+    ctx.fillStyle = "rgba(249,250,251,0.92)";
+    ctx.fill();
+    ctx.fillStyle = "#111827";
+    ctx.fillText(label, pillX + pillPadX, pillY + pillH*0.68);
+    ctx.restore();
+
+    // data URL PNG
+    const dataUrl = canvas.toDataURL("image/png");
+
+    // 1) cuba auto-download
+    try{
+      const a = document.createElement('a');
+      const ts = new Date().toISOString().slice(0,19).replace(/[:T]/g,"-");
+      a.href = dataUrl;
+      a.download = `collage-${sizeKey}-${dpi}dpi-${n}foto-${ts}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }catch(e){
+      console.warn("Auto-download mungkin disekat:", e);
+    }
+
+    // 2) set link manual
+    downloadLink.href = dataUrl;
+    downloadLink.style.display = 'inline-flex';
+
+    // 3) paparkan imej terakhir
+    lastOutputImg.src = dataUrl;
+    lastOutputImg.style.display = 'block';
+
+    statusLine.textContent = `Kolaj dijana pada ${wPx}×${hPx}px (${dpi} DPI). Jika tiada fail kelihatan, gunakan link atau imej di bahagian bawah.`;
+    showToast("Siap! Kolaj PNG hi-res telah dijana.");
+    generateBtn.disabled = false;
+  }
+
+  // Event wiring
+  photoCountSelect.addEventListener('change',()=>{
+    rebuildPhotoInputs();
+    statusLine.textContent = "Bilangan foto diubah. Sila muat naik semula jika perlu.";
+  });
+  paddingSelect.addEventListener('change',rebuildPreviewGrid);
+  themeSelect.addEventListener('change',()=>{
+    applyTheme();
+  });
+  sizeSelect.addEventListener('change',updateMetaInfo);
+  dpiSelect.addEventListener('change',updateMetaInfo);
+  orientationRadios.forEach(r=>{
+    r.addEventListener('change',()=>{
+      rebuildPreviewGrid();
+      updateMetaInfo();
+    });
+  });
+  generateBtn.addEventListener('click',e=>{
+    e.preventDefault();
+    generateCollage().catch(err=>{
+      console.error(err);
+      statusLine.textContent = "Ralat semasa menjana kolaj.";
+      showToast("Ralat semasa menjana kolaj.");
+      generateBtn.disabled = false;
+    });
+  });
+  clearBtn.addEventListener('click',e=>{
+    e.preventDefault();
+    clearAll();
+  });
+
+  // init
+  rebuildPhotoInputs();
+  rebuildPreviewGrid();
+  applyTheme();
+  updateMetaInfo();
+})();
+</script>
+</body>
+</html>
